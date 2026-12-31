@@ -1,0 +1,29 @@
+name: build-dangmod
+on:
+  workflow_dispatch:
+    inputs:
+      ipa_url:
+        description: "link IPA"
+        required: false
+        default: ""
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        env:
+          IPA_URL: ${{ github.event.inputs.ipa_url }}
+        run: |
+          set -euo pipefail
+          Z=$(find . -maxdepth 1 -name "*.zip" | sort | tail -1)
+          unzip -q -o "$Z" -d _s
+          B=$(find _s -name build.sh -print -quit)
+          bash "$B" "$IPA_URL" "$GITHUB_WORKSPACE/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dangmod
+          path: out/*
+          retention-days: 14
+
